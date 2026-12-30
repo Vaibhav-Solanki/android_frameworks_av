@@ -248,6 +248,17 @@ bool roundBufferDimensionNearest(int32_t width, int32_t height,
         bestHeight = height;
     }
 
+    // OnePlus camera: a privileged client keeps the size it asked for, for every format, as the
+    // stock camera service does. Its YV12 tuning-data streams use a size the front camera does
+    // not list, and a rounded (smaller) stream cannot hold the HAL's packed ISP tuning data.
+    if (isPriviledgedClient == true && (bestWidth != width || bestHeight != height)) {
+        ALOGI("Bypass roundBufferDimensionNearest for privilegedClient width %d height %d "
+                "for format %d (nearest listed %dx%d)", width, height, format, bestWidth,
+                bestHeight);
+        bestWidth = width;
+        bestHeight = height;
+    }
+
     if (bestWidth == -1) {
         // Return false if no configurations for this format were listed
         ALOGE("%s: No configurations for format %d width %d, height %d, maxResolution ? %s",
